@@ -1,0 +1,126 @@
+[
+  {
+    "query": "the test suite in this repo is flaky on my machine, can you run it like 5 times and tell me which tests fail intermittently",
+    "should_trigger": true
+  },
+  {
+    "query": "build this rust project in release mode and tell me how big the binary is",
+    "should_trigger": true
+  },
+  {
+    "query": "my root partition is almost full, figure out what's eating the space",
+    "should_trigger": true
+  },
+  {
+    "query": "something is already listening on port 8080 and my dev server won't start, find it and stop it",
+    "should_trigger": true
+  },
+  {
+    "query": "install ffmpeg and convert ~/Videos/talk.mkv to a 720p mp4",
+    "should_trigger": true
+  },
+  {
+    "query": "spin up a throwaway postgres 16 in a container so I can test the migrations in ./migrations against it",
+    "should_trigger": true
+  },
+  {
+    "query": "nginx keeps returning 502 since this morning, check what's going on",
+    "should_trigger": true
+  },
+  {
+    "query": "write a bash script that rsyncs ~/Documents to /mnt/backup every night and keeps 7 snapshots, and test it",
+    "should_trigger": true
+  },
+  {
+    "query": "pip install pandas matplotlib and plot data.csv column 'latency_ms' over time",
+    "should_trigger": true
+  },
+  {
+    "query": "find every place where we still call the old fetchUserLegacy function",
+    "should_trigger": true
+  },
+  {
+    "query": "why is my laptop fan going crazy, what's using all the cpu",
+    "should_trigger": true
+  },
+  {
+    "query": "clone https://github.com/BurntSushi/ripgrep, build it and run the benchmarks",
+    "should_trigger": true
+  },
+  {
+    "query": "what's the difference between a hard link and a symlink? just explain, no need to run anything",
+    "should_trigger": false
+  },
+  {
+    "query": "rename the variable usr to user everywhere in src/auth.py, nothing else",
+    "should_trigger": true
+  },
+  {
+    "query": "write me a regex that matches ISO 8601 dates with optional timezone",
+    "should_trigger": false
+  },
+  {
+    "query": "draft a Dockerfile for a small Flask app, I'll build it myself later",
+    "should_trigger": true
+  },
+  {
+    "query": "how do I do the equivalent of grep -r in PowerShell on my windows work laptop?",
+    "should_trigger": false
+  },
+  {
+    "query": "translate this paragraph to German: 'The service will be unavailable on Sunday due to maintenance.'",
+    "should_trigger": false
+  },
+  {
+    "query": "review this function for off-by-one errors: def last(xs): return xs[len(xs)]",
+    "should_trigger": false
+  },
+  {
+    "query": "write a haiku about kernel panics",
+    "should_trigger": false
+  },
+  {
+    "query": "test_last is failing, fix it and make sure the tests pass",
+    "should_trigger": true
+  },
+  {
+    "query": "add a median() function to src/calc.py with tests and run them",
+    "should_trigger": true
+  },
+  {
+    "query": "set up a github actions workflow that runs pytest on push, and check it works locally first",
+    "should_trigger": true
+  },
+  {
+    "query": "add type hints to calc.py and run mypy on it",
+    "should_trigger": true
+  },
+  {
+    "query": "commit the current state with a good message and show me the log",
+    "should_trigger": true
+  },
+  {
+    "query": "profile mean() on a list of 10 million floats and tell me if numpy would be faster",
+    "should_trigger": true
+  },
+  {
+    "query": "package this as a pip-installable project with pyproject.toml and verify it installs",
+    "should_trigger": true
+  },
+  {
+    "query": "what does this repo do? look around and summarize",
+    "should_trigger": true
+  },
+  {
+    "query": "start the dev server in the background, hit /health with curl, then shut it down again",
+    "should_trigger": true
+  },
+  {
+    "query": "is the celery worker still running? if it's stuck, kill it and restart it",
+    "should_trigger": true
+  },
+  {
+    "query": "there are a bunch of zombie python processes from my last test run, clean them up",
+    "should_trigger": true
+  }
+]
