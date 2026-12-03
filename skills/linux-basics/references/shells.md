@@ -7,7 +7,7 @@ when you write `#!/bin/sh` scripts.
 
 - Detecting the shell
 - What to do when it isn't bash
-- zsh
+- zsh (and why `$var` stays one word)
 - dash / POSIX sh
 - fish, ksh, csh and friends
 
@@ -35,8 +35,8 @@ ls -l /bin/sh                             # dash on Debian/Ubuntu
 
 Common as a login shell (e.g. Debian developers, macOS).
 
-- Unquoted variables are **not** word-split: with `v="a b"`, `for w in $v` loops once. Bash
-  would loop twice. Use `${=v}` in zsh, or an array.
+- Unquoted variables are **not** word-split. This is the most common way bash habits break in
+  zsh; see the next section.
 - An unmatched glob is an **error** (`no matches found: [m]yserver`, `*.log`) and the command
   doesn't run at all. Bash would pass the literal text through. Quote every pattern meant for a
   program, not the shell: regexes, `find -name '*.c'`, `pgrep '[f]oo'`, `apt-get install 'libfoo*'`,
@@ -50,6 +50,61 @@ Common as a login shell (e.g. Debian developers, macOS).
   don't exist, and `$BASH_SOURCE` is empty.
 - Config like `setopt`, aliases or functions from the user's `.zshrc` may change behaviour. A
   wrapped `bash -c` avoids that too.
+
+### zsh: `$var` stays one word
+
+In bash, an unquoted `$var` is split on whitespace into several words. In zsh it is **always
+one word**, whatever it contains. Unquoted `$(cmd)` *is* split in zsh, so code that mixes the
+two behaves inconsistently. Bash habits that fail:
+
+```sh
+cmd="python3 -m pytest"; $cmd -q            # zsh: command not found: python3 -m pytest
+opts="-v -x"; pytest $opts                  # pytest gets one argument "-v -x"
+files=$(git ls-files '*.md')
+for f in $files; do wc -l "$f"; done        # loops once, f is the whole list
+```
+
+Symptoms: `command not found` naming a whole command line, a tool complaining about one odd
+argument, a loop that runs once. Some harnesses refuse such commands before running them
+("Zsh doesn't split the variable; use a script."). Don't retry the same command; rewrite it
+in one of these ways, in this order of preference:
+
+1. **Don't put lists or commands in a string variable.** Pipe the producer straight into the
+   consumer. This works the same in bash and zsh and is safe with spaces in names:
+
+   ```sh
+   git ls-files -z '*.md' | xargs -0 wc -l
+   git ls-files '*.md' | while IFS= read -r f; do wc -l -- "$f"; done
+   ```
+
+2. **Use an array** for options or a command. `"${a[@]}"` means the same in bash and zsh
+   (only indexing differs: zsh counts from 1):
+
+   ```sh
+   opts=(-v -x); pytest "${opts[@]}"
+   cmd=(python3 -m pytest); "${cmd[@]}" -q
+   ```
+
+3. **Run anything longer in bash.** A quoted heredoc needs no extra quoting and avoids the
+   nested quotes of `bash -c '...'`:
+
+   ```sh
+   bash <<'EOF'
+   set -euf -o pipefail
+   files=$(git ls-files '*.md')
+   for f in $files; do wc -l "$f"; done
+   EOF
+   ```
+
+   The heredoc is the script's stdin, so a command inside it that reads stdin (`ssh`, `read`,
+   `ffmpeg`, …) eats the rest of the script. Give such commands `</dev/null`, or write the
+   script to a file in the temp dir and run `bash /tmp/…/script.sh`. Scripts follow
+   `shell-scripting.md`.
+
+4. **Zsh-only syntax**, when you know zsh runs the code: `${=var}` splits on whitespace
+   (`IFS`), `${(f)var}` splits on newlines only (one element per line, spaces kept). Bash
+   rejects both with "bad substitution". Don't `setopt sh_word_split` globally: that changes
+   every expansion that follows.
 
 ## dash / POSIX sh
 

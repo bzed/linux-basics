@@ -56,7 +56,11 @@ id                                                          # user, groups (adm?
 - **Shell:** the harness often runs your commands in the user's login shell, not bash. If it
   isn't bash, wrap anything beyond a simple command in `bash -c '...'`, or write for that
   shell. zsh in particular treats unquoted patterns like `'[f]oo'` or `'*.c'` as file globs and
-  errors out, so quote every pattern meant for a program. → `references/shells.md`
+  errors out, so quote every pattern meant for a program. zsh also never word-splits an
+  unquoted `$var`: `$cmd -q`, `tool $opts` and `for f in $files` get the whole string as one
+  word. Pipe lists straight into `xargs`/`while read`, keep options and commands in arrays
+  (`"${a[@]}"`, same in bash and zsh), or run the logic in bash (`bash <<'EOF'`).
+  → `references/shells.md`
 - Check for tools with `command -v tool`, not `which`.
 
 ## 3. Packages
