@@ -1,6 +1,6 @@
 ---
 name: linux-basics
-description: Load this before your first shell command of any task on a Linux host, whatever the task is about. Running tests, git, a build, pip/npm/cargo, ls/cat/grep to look around a repo, checking, starting or stopping processes (ps, pgrep, pkill, kill, background servers), or a quick python one-off all count; the task does not need to be "about Linux". It holds this user's rules for running commands, which you cannot infer on your own - never sudo/su without permission, at most half the CPU cores for builds and test runners, temp and build dirs in /tmp or /var/tmp and never $HOME, no pip --break-system-packages, no pagers or prompts that hang, pgrep -f matching your own shell and pkill hitting the wrong process, safe podman mounts and limits, safe bash scripting, rg silently skipping ignored and hidden files. Also covers distro and shell detection (Debian-first), packages, systemd services and logs, processes and filesystem layout. Short; details live in references read on demand.
+description: Load this before your first shell command of any task on a Linux host. It contains the user's rules for running commands.
 license: MIT
 ---
 
@@ -10,6 +10,9 @@ Practical knowledge for an agent running commands on a Linux machine. Most of wh
 exists because agents keep getting it wrong: they assume a system instead of checking it, start
 commands that wait for input that never comes, or have side effects nobody asked for. Debian is
 the main target; differences on other distros are noted where they matter.
+
+The first-command rule applies even to routine tasks such as inspecting a repo, running Git,
+building or testing code, installing dependencies, managing processes, or running a Python one-off.
 
 This file holds the rules. The details live in `references/`. Read a reference file when its
 topic comes up; each section below says which one.
@@ -105,9 +108,10 @@ id                                                          # user, groups (adm?
 ## 7. Processes
 
 - **`pgrep -f foo` matches your own wrapper shell**, whose command line contains `foo`, so it
-  reports "running" even when nothing is. Prefer tracking the PID (`kill -0 "$pid"`), matching
+  reports "running" even when nothing is. Prefer tracking an OS PID (`kill -0 "$pid"`), matching
   by name (`pgrep -x foo`, no `-f`), `pgrep -A -af` (newer procps-ng), or the quoted bracket
   trick `pgrep -af '[f]oo'`.
+- Check a tool-managed command using the harness's session or task controls.
 - Run `pgrep -af pattern` before any `pkill -f pattern`. Use `kill` (SIGTERM) before `kill -9`.
 - Use non-interactive forms: `top -b -n1`, not `top`/`htop`. → `references/processes.md`
 
