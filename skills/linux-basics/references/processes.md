@@ -7,6 +7,7 @@ whether something is still running.
 
 - The self-match trap with `pgrep -f`
 - How pgrep matches
+- Tracking tool-managed commands
 - Ways to avoid the self-match
 - Stopping processes
 - Resources, ports and network
@@ -41,14 +42,24 @@ From `man pgrep`, procps-ng 4.x:
   `-x` (exact match), `-u user` (only that user's processes), `-n`/`-o` (newest/oldest), `-c`
   (count), `-P ppid` (children of a process), `--quiet` (no output, only the exit status).
 
+## Tracking tool-managed commands
+
+Use the harness's background mechanism for long-running commands so you can retrieve their output
+and exit status. Use session and task IDs only with the tools that manage those commands. Use
+`kill -0` and `ps -p` only with actual OS PIDs.
+
+- **Codex** returns a `session_id` from `exec_command` for an ongoing command. Poll with
+  `write_stdin` using that `session_id` and empty `chars` to get new output and check for exit.
+- **Claude Code** tracks background `Bash` commands by task ID. Check status in `/tasks` and use
+  `Read` on the reported output file. If `TaskOutput` is available, pass it the task ID to get output.
+
 ## Ways to avoid the self-match, best first
 
 1. **Track the PID instead of searching for a name.** When you start the process yourself,
-   record its PID (`$!`, or your harness's background-task ID) and check that specific process:
-   `kill -0 "$pid" 2>/dev/null && echo running`. `kill -0` sends no signal. It only tests whether
-   the process exists and you may signal it. `ps -p "$pid" -o pid=,stat=,cmd=` also shows whether
-   it's a zombie. With a pidfile: `pgrep -F file.pid`. This is the only method that can't confuse
-   two processes.
+   record its OS PID (for example, capture `$!` in the same shell after `command &`). Check it
+   with `kill -0 "$pid" 2>/dev/null && echo running`. `kill -0` sends no signal. It only tests
+   whether the process exists and you may signal it. `ps -p "$pid" -o pid=,stat=,cmd=` also shows
+   the command and whether it's a zombie. With a pidfile, use `pgrep -F file.pid`.
 2. **Match the process name, not the command line**, when the name is distinctive:
    `pgrep -x nginx` (no `-f`). The wrapper shell is called `bash`/`zsh`, so it can't match.
 3. **`-A` / `--ignore-ancestors`** excludes pgrep's own parent chain, which covers exactly the
@@ -83,5 +94,3 @@ From `man pgrep`, procps-ng 4.x:
   and often missing.
 - Network config: `ip addr`, `ip route`. `ifconfig` and `route` are deprecated and often
   missing.
-- Long-running jobs should use the harness's background mechanism rather than a bare `&`, so
-  that their output and exit status aren't lost.
